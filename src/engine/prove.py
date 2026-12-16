@@ -45,8 +45,10 @@ for d in (0, 50, 100):
     rep(f'BASS BOOST DRIVE {d} %, 60 Hz tone at -20 dBFS: level change', lvl(y) - lvl(x))
 x = tone(5000, -20, 3.0); y = run(x, [e('BassDrive', 100), e('BassFreq', 120)]); rep('BASS BOOST DRIVE 100 %, 5 kHz tone (lows only)', lvl(y) - lvl(x), want='0.00')
 # leveler on a loud song section
-D = '/mnt/user-data/uploads/Desktop/suno exports/Live the Middle/'
-mix = sf.read(D + '0 Live the Middle.wav', dtype='float32', start=60 * FS, stop=80 * FS)[0]
+# the music used for the AUTO-LEVELER tests: Steven's private mix by default, or any song via HEM_PROVE_SONG
+# (a 48 kHz WAV; for example a station song decoded with ffmpeg). The song itself is never committed.
+SONG = os.environ.get('HEM_PROVE_SONG', '/mnt/user-data/uploads/Desktop/suno exports/Live the Middle/0 Live the Middle.wav')
+mix = sf.read(SONG, dtype='float32', start=60 * FS, stop=80 * FS)[0]
 # AUTO-LEVELER (on by itself): the same song played loud, normal, quiet and very quiet should all come out about the same
 import scipy.signal as ss
 def lufs(y):   # BS.1770 integrated loudness with the standard 48 kHz K-weighting filters and gating
@@ -61,7 +63,7 @@ def lufs(y):   # BS.1770 integrated loudness with the standard 48 kHz K-weightin
     return -0.691 + 10 * np.log10(z2.mean())
 def tpk(y):
     return 20 * np.log10(np.abs(ss.resample_poly(y, 4, 1, axis=0)).max() + 1e-15)
-song = sf.read(D + '0 Live the Middle.wav', dtype='float32', start=40 * FS, stop=100 * FS)[0]
+song = sf.read(SONG, dtype='float32', start=40 * FS, stop=100 * FS)[0]
 print(f"  the song itself: {lufs(song):.1f} LUFS")
 for g in (6, 0, -12, -24):
     x = song * 10 ** (g / 20)

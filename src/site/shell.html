@@ -322,7 +322,7 @@ body.on-player .mini{display:none}
     <section class="wrap" aria-labelledby="pls-h">
       <p class="eyebrow">Your music</p>
       <h2 id="pls-h">Playlists</h2>
-      <p class="lede">Add songs or a whole folder at once, name the playlist by album, genre or anything you like, and play it through SURGEON. Playlists and songs are saved on this device only. Nothing is uploaded.</p>
+      <p class="lede">Add songs or a whole folder at once, name the playlist by album, genre or anything you like, and play it on the HEM player, where the AUTO-LEVELER evens out loud and quiet songs and HEM LOCKDOWN keeps them from clipping. Playlists and songs are saved on this device only. Nothing is uploaded.</p>
       <div class="pl-wrap">
         <div class="pl-side">
           <form class="pl-new" id="pl-new"><input id="pl-new-name" maxlength="60" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off"><button class="btn main" type="submit">CREATE</button></form>
@@ -388,7 +388,7 @@ body.on-player .mini{display:none}
 <div class="mini" id="mini" role="region" aria-label="Now playing">
   <div class="bar" id="mini-bar" title="Jump in the song"><i id="mini-fill"></i></div>
   <img src="img/brand/ghost.webp" alt="Hybrid Elite Mafia hooded ghost">
-  <div class="now"><div class="title" id="mini-title">No song loaded</div><div class="time" id="mini-time">Add songs from this device to start</div></div>
+  <div class="now"><div class="title" id="mini-title">HEM RADIO · LIVE 24/7</div><div class="time" id="mini-time">Press play to tune in, or add your own songs</div></div>
   <div class="ctl">
     <button class="ib prev" id="mini-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button class="ib play" id="mini-play" aria-label="Play"><svg viewBox="0 0 24 24" id="mini-play-ic"><path d="M7 4v16l13-8z"/></svg></button>
@@ -592,8 +592,8 @@ let wasPlaying = null;
 function miniTick() {
   const hp = window.hemPlayer; if (!hp) return;
   const s = hp.state();
-  $('mini-title').textContent = s.title || (s.count ? `${s.count} songs ready · tap play` : 'No song loaded');
-  $('mini-time').textContent = s.title ? `${mm(s.pos)} / ${mm(s.dur)}${s.count > 1 ? ` · song ${s.index + 1} of ${s.count}` : ''}${s.lufs > -99 ? ` · ${s.lufs.toFixed(1)} LUFS` : ''}` : (s.count ? 'Songs stay on this device' : 'Add songs from this device to start');
+  $('mini-title').textContent = s.title || (s.count ? `${s.count} songs ready · tap play` : 'HEM RADIO · LIVE 24/7');
+  $('mini-time').textContent = s.title ? `${mm(s.pos)} / ${mm(s.dur)}${s.count > 1 ? ` · song ${s.index + 1} of ${s.count}` : ''}${s.lufs > -99 ? ` · ${s.lufs.toFixed(1)} LUFS` : ''}` : (s.count ? 'Songs stay on this device' : 'Press play to tune in, or add your own songs');
   $('mini-fill').style.width = s.dur ? `${Math.min(100, s.pos / s.dur * 100)}%` : '0';
   if (!document.getElementById('view-playlists').hidden) {   // keep the playing song highlighted as songs change
     const q = window.hemQueue ? window.hemQueue.list() : [], cur = window.hemQueue ? window.hemQueue.current() : -1, nm = cur >= 0 && q[cur] ? q[cur].name : null;

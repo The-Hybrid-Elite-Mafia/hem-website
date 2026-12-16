@@ -254,7 +254,7 @@ body.on-player footer{display:none}
 #hemRadio .vtext.r{right:2px}
 #hemRadio .vtext span{max-height:92%;overflow:hidden;text-overflow:ellipsis}
 #hemRadio .scr-cap{position:absolute;left:8%;right:8%;bottom:3.5%;text-align:center;pointer-events:none}
-#hemRadio .scr-cap small{display:block;margin-top:5px;font:600 clamp(9px,.8vw,12px)/1.3 var(--display);letter-spacing:.04em;color:#e8e4f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hemRadio .scr-cap small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin-top:5px;font:600 clamp(9px,.8vw,12px)/1.3 var(--display);letter-spacing:.04em;color:#e8e4f4;white-space:pre-line;overflow:hidden}
 #hemRadio .scr-cap b{display:block;font:900 clamp(16px,1.9vw,30px)/1 var(--display);letter-spacing:.04em;background:linear-gradient(90deg,#ff9be6,#ff2fb9);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,47,185,.6))}
 #hemRadio .badge{display:inline-block;margin-top:6px;font:700 clamp(11px,1vw,15px)/1 var(--display);letter-spacing:.05em;white-space:nowrap}
 #hemRadio .badge i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:currentColor;margin-right:.4em;box-shadow:0 0 10px currentColor}
@@ -341,6 +341,7 @@ body.on-player footer{display:none}
 #hemRadio .sq:hover{color:#fff}
 #hemRadio .sq[aria-pressed="true"]{color:#ff6ad5;border-color:rgba(255,47,185,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 calc(8px + var(--beat)*10px) rgba(255,47,185,.6)}
 #hemRadio .sq:focus-visible{outline:2px solid #22e4ff;outline-offset:2px}
+#hemRadio .sq.tx{flex:none;min-width:max-content}
 #hemRadio .nb{all:unset;cursor:pointer;min-height:46px;min-width:46px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
   font:700 clamp(12px,1.05vw,16px)/1 var(--display);letter-spacing:.06em;color:var(--c);border:2px solid var(--c);
   box-shadow:0 0 calc(6px + var(--beat)*8px) color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 25%,transparent);background:rgba(10,10,18,.8);white-space:nowrap}
@@ -385,9 +386,9 @@ body.on-player footer{display:none}
 #hemRadio #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#171829;border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:12px;font:600 15px/1.3 var(--body);max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 #hemRadio #toast.on{opacity:1}
 #hemRadio input[type=file]{display:none}
-@media (min-width:1281px){#hemRadio .rbar .tp{flex-wrap:nowrap}
+@media (min-width:1600px){#hemRadio .rbar .tp{flex-wrap:nowrap}
 #hemRadio .sq{min-width:46px;padding:0 8px}}
-@media (max-width:1280px){#hemRadio .rbar{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:1599px){#hemRadio .rbar{grid-template-columns:minmax(0,1fr) auto}
 #hemRadio .rbar .tp{grid-column:1/-1;justify-content:center}}
 @media (max-width:1100px){#hemRadio .rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"screen side" "mid mid" "mods mods" "bar bar" "tryp tryp"}
 #hemRadio .mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -403,7 +404,12 @@ body.on-player footer{display:none}
 #hemRadio .rtab small{font-size:7px;letter-spacing:.18em}
 #hemRadio .screw{display:none}
 #hemRadio .scr-in{min-height:300px}
-#hemRadio .foot{font-size:10px;gap:8px;letter-spacing:.06em}}
+#hemRadio .foot{font-size:10px;gap:4px 8px;letter-spacing:.06em;flex-wrap:wrap;justify-content:center;white-space:normal}
+#hemRadio .foot::before,#hemRadio .foot::after{display:none}
+#hemRadio .rhead{flex-direction:column;gap:8px;padding-top:14px}
+#hemRadio .rhead::before,#hemRadio .rhead::after{display:none}
+#hemRadio .rhead b{font-size:clamp(18px,6.2vw,26px)}
+#hemRadio .rhead small{font-size:9px;letter-spacing:.22em}}
 @media (prefers-reduced-motion:reduce){#hemRadio .neon,#hemRadio .neon-glow{animation:none}}
 .readout{position:fixed;z-index:35;left:50%;top:calc(var(--nav-h) + 14px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:700 15px/1 var(--font-display);letter-spacing:.08em;color:var(--ink);background:rgba(5,5,11,.85);border:1px solid rgba(34,228,255,.55);border-radius:8px;padding:9px 13px;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 /* HOTHEAD live tablet on its plug-in page */
@@ -535,7 +541,7 @@ body.on-player .mini{display:none}
     <section class="wrap" aria-labelledby="pls-h">
       <p class="eyebrow">Your music</p>
       <h2 id="pls-h">Playlists</h2>
-      <p class="lede">Add songs or a whole folder at once, name the playlist by album, genre or anything you like, and play it through SURGEON. Playlists and songs are saved on this device only. Nothing is uploaded.</p>
+      <p class="lede">Add songs or a whole folder at once, name the playlist by album, genre or anything you like, and play it on the HEM player, where the AUTO-LEVELER evens out loud and quiet songs and HEM LOCKDOWN keeps them from clipping. Playlists and songs are saved on this device only. Nothing is uploaded.</p>
       <div class="pl-wrap">
         <div class="pl-side">
           <form class="pl-new" id="pl-new"><input id="pl-new-name" maxlength="60" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off"><button class="btn main" type="submit">CREATE</button></form>
@@ -601,7 +607,8 @@ body.on-player .mini{display:none}
           <canvas id="bars" aria-hidden="true"></canvas>
           <img id="ghostImg" src="img/brand/ghost.webp" alt="">
           <canvas id="ghost3d" aria-hidden="true" hidden></canvas>
-          <div class="scr-cap"><b>HEM RADIO STATION</b><small id="vNow">NOW PLAYING: NOTHING YET // ARTIST: HYBRID ELITE MAFIA</small><span class="badge idle" id="badge"><i></i><span>OFF AIR</span></span></div>
+          <div class="scr-cap"><b>HEM RADIO STATION</b><small id="vNow">NOW PLAYING: NOTHING YET
+ARTIST: HYBRID ELITE MAFIA</small><span class="badge idle" id="badge"><i></i><span>OFF AIR</span></span></div>
         </div>
       </section>
 
@@ -616,7 +623,7 @@ body.on-player .mini{display:none}
           </section>
           <section class="panel" aria-label="Station">
             <h2 class="ptitle">STATION CONTROLS</h2>
-            <button class="sbtn c1" id="sLive" type="button" aria-pressed="false">TUNE IN · HEM RADIO LIVE</button>
+            <button class="sbtn c1" id="sLive" type="button" aria-pressed="false">TUNE IN · HEM RADIO</button>
             <button class="sbtn c5" id="sAdd" type="button">+ ADD MY SONGS</button>
             <div class="srow">
               <button class="sbtn c1" id="s247" type="button" aria-pressed="true">NONSTOP 24/7</button>
@@ -694,7 +701,7 @@ body.on-player .mini{display:none}
 <div class="mini" id="mini" role="region" aria-label="Now playing">
   <div class="bar" id="mini-bar" title="Jump in the song"><i id="mini-fill"></i></div>
   <img src="img/brand/ghost.webp" alt="Hybrid Elite Mafia hooded ghost">
-  <div class="now"><div class="title" id="mini-title">No song loaded</div><div class="time" id="mini-time">Add songs from this device to start</div></div>
+  <div class="now"><div class="title" id="mini-title">HEM RADIO · LIVE 24/7</div><div class="time" id="mini-time">Press play to tune in, or add your own songs</div></div>
   <div class="ctl">
     <button class="ib prev" id="mini-prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button class="ib play" id="mini-play" aria-label="Play"><svg viewBox="0 0 24 24" id="mini-play-ic"><path d="M7 4v16l13-8z"/></svg></button>
@@ -898,8 +905,8 @@ let wasPlaying = null;
 function miniTick() {
   const hp = window.hemPlayer; if (!hp) return;
   const s = hp.state();
-  $('mini-title').textContent = s.title || (s.count ? `${s.count} songs ready · tap play` : 'No song loaded');
-  $('mini-time').textContent = s.title ? `${mm(s.pos)} / ${mm(s.dur)}${s.count > 1 ? ` · song ${s.index + 1} of ${s.count}` : ''}${s.lufs > -99 ? ` · ${s.lufs.toFixed(1)} LUFS` : ''}` : (s.count ? 'Songs stay on this device' : 'Add songs from this device to start');
+  $('mini-title').textContent = s.title || (s.count ? `${s.count} songs ready · tap play` : 'HEM RADIO · LIVE 24/7');
+  $('mini-time').textContent = s.title ? `${mm(s.pos)} / ${mm(s.dur)}${s.count > 1 ? ` · song ${s.index + 1} of ${s.count}` : ''}${s.lufs > -99 ? ` · ${s.lufs.toFixed(1)} LUFS` : ''}` : (s.count ? 'Songs stay on this device' : 'Press play to tune in, or add your own songs');
   $('mini-fill').style.width = s.dur ? `${Math.min(100, s.pos / s.dur * 100)}%` : '0';
   if (!document.getElementById('view-playlists').hidden) {   // keep the playing song highlighted as songs change
     const q = window.hemQueue ? window.hemQueue.list() : [], cur = window.hemQueue ? window.hemQueue.current() : -1, nm = cur >= 0 && q[cur] ? q[cur].name : null;
@@ -1295,7 +1302,7 @@ function buildMods() {
 const songs = [], played = [];
 // mode 'mine': songs from this device. mode 'live': HEM RADIO, the same song at the same moment for everyone.
 let mode = 'mine';
-const station = { list: [], epoch: 0, total: 0, skew: 0, loaded: false, cur: -1, nextIdx: -1, nextBuf: null, fetching: null };
+const station = { list: [], epoch: 0, total: 0, skew: 0, loaded: false, cur: -1, nextIdx: -1, nextBuf: null, fetching: null, refining: null, clk: null };
 async function loadStation() {
   if (station.loaded) return station.list.length > 0;
   try {
@@ -1305,6 +1312,9 @@ async function loadStation() {
     // the website's own clock (the Date the server sends) so a phone with the wrong time still hears the right spot
     const d = r.headers.get('date');
     if (d && isFinite(Date.parse(d))) station.skew = Date.parse(d) + 500 - (t0 + t1) / 2;
+    station.clk = { lo: -Infinity, hi: Infinity, rtt: 0 };
+    station.refining = refineClock(2500).then(() => { refineClock(15000); });   // after the first 2.5 s it carries on quietly; a
+    // better reading found later is used from the next song on, so nothing jumps mid-song
     const j = await r.json();
     station.list = (j.songs || []).filter(x => x.dur > 0 && x.file);
     station.epoch = +j.epoch || 0;
@@ -1312,6 +1322,41 @@ async function loadStation() {
     station.loaded = true;
   } catch (e) { station.loaded = false; return false; }
   return station.list.length > 0;
+}
+// The website's clock stamp only counts whole seconds, so one reading can be up to half a second out.
+// Every reading says: the server's clock showed second D somewhere between the moment the request left and the
+// moment the answer started back (the browser's own network timings, so a busy page can't skew them). That pins the
+// offset between the two clocks to a window. The readings are bunched around the moment the window says the server's
+// clock ticks over to a new second; the two readings either side of that tick shrink the window to a few hundredths. Runs while the first song downloads (at most 2.5 s), then quietly for up to 15 s more.
+async function refineClock(ms) {
+  const c = station.clk, until = Date.now() + ms;
+  let { lo, hi, rtt } = c;
+  for (let k = 0; Date.now() < until && !(hi - lo < 50); k++) {
+    if (isFinite(lo) && isFinite(hi)) {   // aim the next reading at the moment the window says the server's second ticks over
+      const est = (lo + hi) / 2, tick = Math.ceil((Date.now() + est - 80) / 1000) * 1000;
+      const wait = tick - est - rtt / 2 - 60 - Date.now();   // readings then run back to back across the tick
+      if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+    }
+    try {
+      const url = new URL('station/station.json?clock=' + Date.now() + '-' + k, location.href).href;
+      const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      const d = Date.parse(r.headers.get('date'));
+      await r.arrayBuffer();   // the browser files the request's network timings once the (empty) answer is done
+      let e = null;
+      for (let w = 0; w < 10 && !(e = performance.getEntriesByName(url).pop()); w++) await new Promise(ok => setTimeout(ok, 5));
+      if (!isFinite(d) || !e || !e.requestStart || !e.responseStart) break;
+      const sent = performance.timeOrigin + e.requestStart, back = performance.timeOrigin + e.responseStart;
+      rtt = back - sent;
+      lo = Math.max(lo, d - back); hi = Math.min(hi, d + 1000 - sent);
+    } catch (e) { break; }
+  }
+  if (c !== station.clk) return;   // the station was reloaded meanwhile
+  Object.assign(c, { lo, hi, rtt });
+  if (hi >= lo && isFinite(lo) && isFinite(hi)) station.skew = (lo + hi) / 2;
+}
+function liveNow() {   // the song on air now; its last 0.15 s counts as the next song, because a decoded song runs
+  const a = stationAt(Date.now());   // a few hundredths of a second shorter than its listed length
+  return station.list[a.i].dur - a.off < 0.15 ? { i: (a.i + 1) % station.list.length, off: 0 } : a;
 }
 function stationAt(ms) {   // which station song is on air at time ms, and how far into it (seconds)
   let t = ((ms + station.skew) / 1000 - station.epoch) % station.total; if (t < 0) t += station.total;
@@ -1339,14 +1384,18 @@ async function tuneIn() {
   return playLive();
 }
 async function playLive(fails = 0) {
+  const had = station.cur, hadBuf = songBuf;
   stopSrc(); playing = false; songBuf = null; pausedAt = 0; loadingSong = true;
-  const { i } = stationAt(Date.now());
+  const { i } = liveNow();
   station.cur = i; ui();
   if (eng.node) { eng.node.port.postMessage({ t: 'lr' }); eng.node.port.postMessage({ t: 'nr' }); }
   eng.r.fill(-100, 17, 24);
   const token = ++loadToken;
   let buf = null;
-  try { buf = station.nextIdx === i && station.nextBuf ? station.nextBuf : await fetchStationSong(i); }
+  try {
+    buf = had === i && hadBuf ? hadBuf : station.nextIdx === i && station.nextBuf ? station.nextBuf : await fetchStationSong(i);
+    if (station.refining) { await station.refining; station.refining = null; }
+  }
   catch (e) {
     if (token !== loadToken) return;
     loadingSong = false; ui();
@@ -1355,7 +1404,7 @@ async function playLive(fails = 0) {
     return;
   }
   if (token !== loadToken || mode !== 'live') return;
-  const now = stationAt(Date.now());
+  const now = liveNow();
   if (now.i !== i) return playLive();   // the song changed while this one loaded: join the new one
   songBuf = buf; peaksFor(buf); loadingSong = false;
   played.unshift({ name: station.list[i].title, at: new Date() }); if (played.length > 200) played.pop();
@@ -1568,7 +1617,7 @@ function ui() {
   $('s247').setAttribute('aria-pressed', String(nonstop)); $('sShuf').setAttribute('aria-pressed', String(shuffle));
   $('bMute').setAttribute('aria-pressed', String(EV[E.Mute] > 0.5)); $('bMute').textContent = EV[E.Mute] > 0.5 ? 'MUTED' : 'MUTE';
   $('nowTitle').textContent = name ? (mode === 'live' ? 'HEM RADIO LIVE · ' : '') + name.toUpperCase() : 'NOTHING PLAYING · TUNE IN TO HEM RADIO OR ADD YOUR SONGS';
-  $('vNow').textContent = 'NOW PLAYING: ' + (name ? name.toUpperCase() : 'NOTHING YET') + ' // ARTIST: HYBRID ELITE MAFIA';
+  $('vNow').textContent = 'NOW PLAYING: ' + (name ? name.toUpperCase() : 'NOTHING YET') + '\nARTIST: HYBRID ELITE MAFIA';
   const bd = $('badge'); bd.className = 'badge ' + (playing ? 'onair' : 'idle');
   bd.querySelector('span').textContent = playing ? (mode === 'live' ? 'LIVE' : 'ON AIR') : loadingSong ? 'LOADING' : name ? 'PAUSED' : 'OFF AIR';
   $('tLen').textContent = mmss(songBuf ? songBuf.duration : 0);

@@ -16,8 +16,12 @@ Served free by GitHub Pages from this branch (`index.html` at the top).
 - `ghost4-model.txt` — Ghost, the rigged 3D mascot (a GLB stored as base64 text), shown in the radio's screen.
 - `hothead/` — the HOTHEAD live tablet (DRIVE knob, ON button, stem player), shown on HOTHEAD's page.
 - `src/site/` — site source: `shell.html`, `build.py`, `plugins.json`, tests (`sitetest2.js`, `playlisttest.py`).
-- `src/radio/` — the radio page source. `src/hothead/` — the HOTHEAD tablet source.
+  `python3 src/site/build.py` rebuilds `index.html` at the top of the repository from `shell.html` + `src/radio/index.html`,
+  and refreshes the worklets, `rack/hem-face.js` and the HOTHEAD page from their `src/` copies.
+- `src/radio/` — the radio page source. `src/hothead/` — the HOTHEAD tablet source. `src/rack/` — TRY A PLUG-IN source and proof.
+- `station/` — the 24/7 station: `station.json` (song list + clock start) and the approved songs; `src/site/make_station.py` builds it.
 - `src/engine/` — engine sources (`engine2.cpp` for the radio, `hothead_engine.cpp`, the older `engine.cpp`) and
   the measurements that prove each control (`prove.py`, results in `prove_out.txt`).
 
-No audio files are kept in this repository.
+The only audio in this repository is `station/`: the HEM RADIO songs Steven approved for the public station (his Google
+Drive folder "Hem-24-7 live radio"), listed in `station/station.json`. No other audio is ever committed.

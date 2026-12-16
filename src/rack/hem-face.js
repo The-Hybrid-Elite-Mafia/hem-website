@@ -324,7 +324,7 @@ export class HemFace {
     if (w.lo || w.hi) {
       const room = R * 0.62;
       if (this.tw('Caption', w.lo) <= room && this.tw('Caption', w.hi) <= room) {
-        const y = d.b - 2, dx = R * 0.70;
+        const y = d.b - R * 0.22, dx = R * 1.02 + 4;   // beside the knob's lower edge, clear of the bezel and the value box
         this.text('Caption', w.lo, cx - dx, y, TH.dim); this.text('Caption', w.hi, cx + dx, y, TH.dim);
       }
     }

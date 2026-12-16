@@ -1,10 +1,11 @@
-"""Builds the HEM website into dist/: the site shell + the HEM radio (from radio/index.html, its styles scoped
+"""Builds the HEM website into the repository's top folder (what GitHub Pages serves): the site shell + the HEM radio (from radio/index.html, its styles scoped
 under #hemRadio) + the plug-in data + the images, the sound engine, Ghost, and the HOTHEAD live tablet."""
 import json, pathlib, re, shutil
 ROOT = pathlib.Path(__file__).parent
-DIST = ROOT / 'dist'
+SRC = ROOT.parent
+REPO = SRC.parent
 RADIO = ROOT.parent / 'radio'
-HOTHEAD = ROOT.parent / 'hothead-web' / 'page'
+HOTHEAD = ROOT.parent / 'hothead'
 
 radio = (RADIO / 'index.html').read_text()
 
@@ -60,27 +61,17 @@ plugins = json.loads((ROOT / 'plugins.json').read_text())
 out = (shell.replace('{{PLUGINS_JSON}}', json.dumps(plugins, separators=(',', ':')))
             .replace('{{PLAYER_SCRIPTS}}', js).replace('{{RADIO_CSS}}', radio_css).replace('{{RADIO_HTML}}', radio_html))
 assert '{{' not in out
-if DIST.exists(): shutil.rmtree(DIST)
-DIST.mkdir()
-# GitHub Pages gets a full document; the Claude preview gets the body-only page (its host adds the head).
+# GitHub Pages serves the repository's top folder, so the build writes straight there.
+# Everything else the site needs (img/, rack/ data, Ghost, the engine wasm, station/) already lives at the top;
+# only the files that have a source copy under src/ are refreshed from it.
 HEAD = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-(DIST / 'index.html').write_text(HEAD + out.replace('<canvas id="aura"', '</head>\n<body>\n<canvas id="aura"', 1) + '\n</body>\n</html>\n', encoding='utf-8')
-(ROOT / 'preview.html').write_text(out, encoding='utf-8')
-shutil.copytree(ROOT / 'img', DIST / 'img')
-for f in ['hem-engine2-wasm.txt', 'hem-engine2-worklet.js', 'ghost4-model.txt']:
-    shutil.copy(RADIO / f, DIST / f)
-# TRY A PLUG-IN: the HEM-Elite-Rack engine (every plug-in's real C++), the faceplate code, layouts and parts
-shutil.copytree(RADIO / 'rack', DIST / 'rack')
-# HEM RADIO's station songs (made by make_station.py); with none yet, an empty list so TUNE IN says so
-import os
-STATION = pathlib.Path(os.environ.get('HEM_STATION_DIR', ROOT / 'station'))
-if (STATION / 'station.json').exists():
-    shutil.copytree(STATION, DIST / 'station', ignore=shutil.ignore_patterns('*.wav', '*.flac', '*.aif', '*.aiff'))
-else:
-    (DIST / 'station').mkdir()
-    (DIST / 'station' / 'station.json').write_text('{"epoch": 0, "songs": []}')
-# HOTHEAD live tablet: its own small page, shown inside the HOTHEAD plug-in page
-(DIST / 'hothead').mkdir()
-for f in ['index.html', 'hem-tablet-base.webp', 'hem-tablet-lights.png', 'knob-bg.png', 'value-box.png', 'power-off.png', 'hem-hothead-wasm.txt', 'hem-stems-worklet.js']:
-    shutil.copy(HOTHEAD / f, DIST / 'hothead' / f)
-print('built', len(out) // 1024, 'KB index;', sum(1 for _ in DIST.rglob('*') if _.is_file()), 'files;', len(radio_css) // 1024, 'KB radio styles')
+(REPO / 'index.html').write_text(HEAD + out.replace('<canvas id="aura"', '</head>\n<body>\n<canvas id="aura"', 1) + '\n</body>\n</html>\n', encoding='utf-8')
+for src, dst in [(RADIO / 'hem-engine2-worklet.js', REPO / 'hem-engine2-worklet.js'),
+                 (SRC / 'rack' / 'hem-face.js', REPO / 'rack' / 'hem-face.js'),
+                 (SRC / 'rack' / 'hem-rack-worklet.js', REPO / 'rack' / 'hem-rack-worklet.js'),
+                 (HOTHEAD / 'index.html', REPO / 'hothead' / 'index.html'),
+                 (HOTHEAD / 'hem-stems-worklet.js', REPO / 'hothead' / 'hem-stems-worklet.js')]:
+    shutil.copy(src, dst)
+for need in ['img', 'rack/hem-rack-wasm.txt', 'rack/hem-rack-layouts.json', 'hem-engine2-wasm.txt', 'ghost4-model.txt', 'station/station.json', 'hothead/hem-hothead-wasm.txt']:
+    assert (REPO / need).exists(), 'missing ' + need
+print('built', len(out) // 1024, 'KB index.html;', len(radio_css) // 1024, 'KB radio styles')

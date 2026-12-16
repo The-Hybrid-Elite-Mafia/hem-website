@@ -1,5 +1,22 @@
 # HEM web engine — how it's built and proven
 
+## The radio engine today: engine2.cpp -> hem-engine2-wasm.txt
+Chain: AUTO-LEVELER -> SURGEON (off) -> STATION EQ -> BROADCAST EQ -> BASS BOOST -> MONITORING -> HEM LOCKDOWN
+limiter -> L/R trims -> loudness meter (THE ACCOUNTANT) -> VOLUME / MUTE. Sources: engine2.cpp + hem-elite-rack
+rackfx/src Limiter.cpp, EliteEq.cpp, Spectrum.cpp, Tools.cpp, LoudnessMeter.cpp + HybridCore fx/src/Fx.cpp
+(hem-elite-rack 947df19, HybridCore bcf8693).
+
+    zig c++ -target wasm32-wasi -std=c++23 -O2 -fno-exceptions -mexec-model=reactor -s \
+      -I<every HybridCore */include folder> -I hem-elite-rack/rackfx/include \
+      engine2.cpp Limiter.cpp EliteEq.cpp Spectrum.cpp Tools.cpp LoudnessMeter.cpp Fx.cpp -o hem-engine2.wasm
+    base64 -w0 hem-engine2.wasm > hem-engine2-wasm.txt
+
+Proof: `prove.py` (native_run.cpp built with g++ -std=c++23 -O2 from the same sources, wasm_run.mjs for the web build).
+Results: prove_out.txt (Nov 2026, Steven's mix) and prove_out_2026-12-16.txt (re-run against the live web engine with
+station song 1): every control lands where it should, web vs native biggest sample difference 0.00.
+
+The rest of this file describes the first engine (engine.cpp, the old 3D player), kept for the record.
+
 The 3D player's sound is HEM SURGEON's real C++23 code, compiled to WebAssembly.
 
 ## Sources (all C++23)
