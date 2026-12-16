@@ -249,7 +249,7 @@ ARTIST: HYBRID ELITE MAFIA</small><span class="badge idle" id="badge"><i></i><sp
             <button class="sbtn c1" id="sLive" type="button" aria-pressed="false">TUNE IN · HEM RADIO</button>
             <button class="sbtn c5" id="sAdd" type="button">+ ADD MY SONGS</button>
             <div class="srow">
-              <button class="sbtn c1" id="s247" type="button" aria-pressed="true">NONSTOP 24/7</button>
+              <button class="sbtn c1" id="s247" type="button" aria-pressed="true">LOOP MY SONGS</button>
               <button class="sbtn c3" id="sShuf" type="button" aria-pressed="false">SHUFFLE</button>
             </div>
             <div class="ststat" id="stStat"><i></i><span>OFF AIR</span><small id="stInfo">NO SONGS YET</small></div>
@@ -510,7 +510,7 @@ function buildMods() {
 
 // =============================================================================
 //  The station: songs opened from this device, played from memory, nothing uploaded.
-//  NONSTOP 24/7: after the last song it starts over from the top, for as long as the page is open.
+//  LOOP MY SONGS: after the last of your own songs it starts over from the top, for as long as the page is open.
 // =============================================================================
 const songs = [], played = [];
 // mode 'mine': songs from this device. mode 'live': HEM RADIO, the same song at the same moment for everyone.
@@ -576,10 +576,17 @@ function stationAt(ms) {   // which station song is on air at time ms, and how f
   for (let i = 0; i < station.list.length; i++) { if (t < station.list[i].dur) return { i, off: t }; t -= station.list[i].dur; }
   return { i: 0, off: 0 };
 }
-async function fetchStationSong(i) {
-  const r = await fetch('station/' + encodeURI(station.list[i].file));
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return eng.ctx.decodeAudioData(await r.arrayBuffer());
+function fetchStationSong(i) {   // one download per song: tapping PLAY again while it loads waits for the same download
+  const f = station.list[i].file;
+  if (station.dl && station.dl.f === f) return station.dl.p;
+  const p = (async () => {
+    const r = await fetch('station/' + encodeURI(f));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return eng.ctx.decodeAudioData(await r.arrayBuffer());
+  })();
+  station.dl = { f, p };
+  p.catch(() => { if (station.dl && station.dl.p === p) station.dl = null; });
+  return p;
 }
 function prefetchNext() {   // fetch and decode the next song ahead of time, so the change-over has no gap
   const n = (station.cur + 1) % station.list.length;
@@ -627,7 +634,13 @@ async function playLive(fails = 0) {
 function leaveLive() { if (mode !== 'live') return; mode = 'mine'; stopSrc(); playing = false; songBuf = null; loadToken++; station.cur = -1; wavePeaks = null; }
 let curSong = -1, songBuf = null, srcNode = null, startAt = 0, pausedAt = 0, playing = false, loadToken = 0, loadingSong = false;
 function stopSrc() { if (!srcNode) return; const s = srcNode; srcNode = null; s.onended = null; try { s.stop(); } catch (e) {} s.disconnect(); }
+// Only one HEM page plays at a time: a second tab (or the site opened twice on a phone) would play the radio on top of
+// this one, a few hundredths of a second apart, which sounds like two songs fighting. Starting here pauses the others.
+const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('hem-radio') : null;
+const tabId = Math.random().toString(36).slice(2);
+if (tabs) tabs.onmessage = e => { if (e.data && e.data.t === 'playing' && e.data.id !== tabId && (playing || loadingSong)) { pause(); toast('Paused here: HEM RADIO started playing in another tab.'); } };
 function startSrc(offset) {
+  if (tabs) tabs.postMessage({ t: 'playing', id: tabId });
   stopSrc();
   const s = eng.ctx.createBufferSource(); s.buffer = songBuf; s.connect(eng.input);
   s.onended = () => { if (srcNode === s) songEnded(); };
@@ -673,19 +686,23 @@ async function playIndex(i, offset = 0) {
   loadingSong = false;
   played.unshift({ name: songs[i].name, at: new Date() }); if (played.length > 200) played.pop();
   if (eng.ctx.state !== 'running') await eng.ctx.resume().catch(() => {});
+  if (token !== loadToken) return;   // paused or another song picked meanwhile
   startSrc(offset);
 }
 async function play() {
   const ok = await ensureAudio(); if (!ok) return;
   if (eng.ctx.state !== 'running') await eng.ctx.resume().catch(() => {});
-  if (playing) return;
+  if (playing || loadingSong) return;   // already playing, or the song is on its way
   if (mode === 'live') return playLive();   // live radio: pressing play joins wherever the station is now
   if (curSong < 0) { if (!songs.length) { if (station.loaded && station.list.length || await loadStation()) return tuneIn(); pick(); return; } return playIndex(shuffle ? Math.floor(Math.random() * songs.length) : 0); }
   if (!songBuf) return playIndex(curSong, pausedAt);
   startSrc(pausedAt);
 }
-function pause() { if (!playing) return; pausedAt = songPos(); stopSrc(); playing = false; ui(); }
-function nextSong() { if (mode === 'live') { toast('HEM RADIO is live: no skipping. Use + ADD MY SONGS to pick your own.'); return; } const n = order[0]; if (n !== undefined) playIndex(n); else if (songs.length) toast('That was the last song. Turn on NONSTOP 24/7 to keep it going.'); }
+function pause() {
+  if (loadingSong) { loadToken++; loadingSong = false; ui(); return; }   // pressed while loading: don't start when it arrives
+  if (!playing) return; pausedAt = songPos(); stopSrc(); playing = false; ui();
+}
+function nextSong() { if (mode === 'live') { toast('HEM RADIO is live: no skipping. Use + ADD MY SONGS to pick your own.'); return; } const n = order[0]; if (n !== undefined) playIndex(n); else if (songs.length) toast('That was the last song. Turn on LOOP MY SONGS to keep it going.'); }
 function prevSong() {
   if (mode === 'live') { toast('HEM RADIO is live: no going back.'); return; }
   if (curSong < 0) return;
@@ -723,7 +740,11 @@ $('bPause').addEventListener('click', () => pause());
 $('bRep').addEventListener('click', () => { repeatOne = !repeatOne; save(); ui(); });
 $('bNext').addEventListener('click', nextSong);
 $('bPrev').addEventListener('click', prevSong);
-$('s247').addEventListener('click', () => { nonstop = !nonstop; save(); planOrder(); ui(); });
+$('s247').addEventListener('click', () => {
+  nonstop = !nonstop; save(); planOrder(); ui();
+  toast(nonstop ? 'LOOP MY SONGS is on: your own songs start over after the last one.' + (mode === 'live' ? ' HEM RADIO already plays 24/7 by itself.' : '')
+                : 'LOOP MY SONGS is off: your own songs stop after the last one.');
+});
 $('sShuf').addEventListener('click', () => { shuffle = !shuffle; save(); planOrder(); ui(); });
 $('bShuf').addEventListener('click', () => { shuffle = !shuffle; save(); planOrder(); ui(); });
 $('bMute').addEventListener('click', () => { setE(E.Mute, EV[E.Mute] > 0.5 ? 0 : 1); ui(); });
@@ -803,7 +824,7 @@ function drawStation() {
     return;
   }
   st.classList.toggle('on', onAir);
-  st.querySelector('span').textContent = onAir ? (nonstop ? 'ON AIR · NONSTOP 24/7' : 'ON AIR') : (songs.length ? 'PAUSED' : 'OFF AIR');
+  st.querySelector('span').textContent = onAir ? (nonstop ? 'ON AIR · MY SONGS ON LOOP' : 'ON AIR · MY SONGS') : (songs.length ? 'PAUSED' : 'OFF AIR');
   const total = songs.reduce((a, s) => a + (s.dur || 0), 0);
   $('stInfo').textContent = songs.length ? `${songs.length} SONG${songs.length === 1 ? '' : 'S'} · ${mmss(total)} OF MUSIC` + (nonstop ? ' · LOOPS FOREVER' : '') : 'NO SONGS YET';
 }
@@ -816,7 +837,7 @@ window.hemPlayer = {
   play, pause, next: nextSong, prev: prevSong, seek: f => seekTo(clamp(f, 0, 1)), resize: () => layout(),
   addSongs: pick,
   tuneIn, live: () => mode === 'live',
-  state: () => ({ playing: !!playing, title: loadingSong ? 'Loading…' : curName() || null,
+  state: () => ({ playing: !!playing, loading: !!loadingSong, title: loadingSong ? 'Loading…' : curName() || null,
                   count: songs.length, index: curSong, pos: songPos(), dur: songBuf ? songBuf.duration : 0, lufs: eng.r[19] }),
 };
 window.hemStatus = () => ({ engineReady: eng.ready, playing, mode, station: mode === 'live' ? { index: station.cur, ...stationAt(Date.now()) } : null, song: curName() || null, position: songPos(),
@@ -825,7 +846,7 @@ window.hemStatus = () => ({ engineReady: eng.ready, playing, mode, station: mode
 const curName = () => mode === 'live' ? (station.cur >= 0 && station.list[station.cur] ? station.list[station.cur].title : '') : (curSong >= 0 && songs[curSong] ? songs[curSong].name : '');
 function ui() {
   const name = curName();
-  $('bPlay').setAttribute('aria-pressed', String(playing || loadingSong)); $('bPause').setAttribute('aria-pressed', String(!playing && !loadingSong && curSong >= 0));
+  $('bPlay').setAttribute('aria-pressed', String(playing || loadingSong)); $('bPause').setAttribute('aria-pressed', String(!playing && !loadingSong && (mode === 'live' ? station.cur >= 0 : curSong >= 0)));
   $('bShuf').setAttribute('aria-pressed', String(shuffle)); $('bRep').setAttribute('aria-pressed', String(repeatOne));
   $('s247').setAttribute('aria-pressed', String(nonstop)); $('sShuf').setAttribute('aria-pressed', String(shuffle));
   $('bMute').setAttribute('aria-pressed', String(EV[E.Mute] > 0.5)); $('bMute').textContent = EV[E.Mute] > 0.5 ? 'MUTED' : 'MUTE';
