@@ -129,6 +129,16 @@ button{font:inherit;color:inherit}
 /* ----- the four boxes ----- */
 .mods{grid-area:mods;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
 .mod{padding:12px 10px 10px}
+.presets{grid-column:1/-1;padding:10px 12px;display:grid;gap:8px;justify-items:center}
+.presets .pchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.pchip{all:unset;cursor:pointer;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid rgba(34,228,255,.55);color:#bff6ff;background:#0b0c14;
+  font:700 clamp(10px,.85vw,13px)/1 var(--display);letter-spacing:.08em;white-space:nowrap}
+.pchip:nth-child(even){border-color:rgba(255,47,185,.55);color:#ffc6ec}
+.pchip[aria-pressed="true"]{background:linear-gradient(90deg,#22e4ff,#ff2fb9);color:#07070d;border-color:transparent;box-shadow:0 0 calc(6px + var(--beat)*10px) rgba(255,47,185,.6)}
+.pchip.save{border-style:dashed;color:#e4e0f0;border-color:rgba(255,255,255,.35)}
+.pchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pchip[hidden]{display:none}
+.presets .pnote{margin:0;font:500 clamp(11px,.85vw,13px)/1.35 var(--body,inherit);color:#b6b1c8;text-align:center;max-width:70ch}
 .mod header{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;position:relative}
 .mod .knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;justify-items:center}
 .onbtn{all:unset;cursor:pointer;width:34px;height:18px;border-radius:9px;background:#252330;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);flex:none}
@@ -336,14 +346,15 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const E = { BeqOn: 0, BeqLow: 1, BeqMid: 2, BeqHigh: 3, LevOn: 4, LevTarget: 5, LevRange: 6, LevSpeed: 7, BassOn: 8, BassDrive: 9, BassFreq: 10, BassGain: 11,
             MonOn: 12, Crossfeed: 13, Width: 14, Output: 15, TrimL: 16, TrimR: 17, Volume: 18, Mute: 19 };
 const EV = [1, 0, 0, 0, 1, -14, 18, 3, 1, 0, 80, 0, 1, 0, 100, 0, 0, 0, 0, 0];
-let shuffle = false, nonstop = true, repeatOne = false;
+let shuffle = false, nonstop = true, repeatOne = false, presetName = 'STANDARD', mySound = null;
 const STORE = 'hem-radio-player-v3';
 try {
   const s = JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (s && s.v === 3) { s.EV.forEach((v, i) => { if (i !== E.Mute) EV[i] = v; }); shuffle = !!s.shuffle; nonstop = s.nonstop !== false; repeatOne = !!s.repeatOne; }
+  if (s && s.v === 3) { s.EV.forEach((v, i) => { if (i !== E.Mute) EV[i] = v; }); shuffle = !!s.shuffle; nonstop = s.nonstop !== false; repeatOne = !!s.repeatOne;
+    if (typeof s.preset === 'string') presetName = s.preset; if (s.mySound && typeof s.mySound === 'object') mySound = s.mySound; }
 } catch (e) { /* first visit or storage blocked: defaults */ }
 let saveT = 0;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify({ v: 3, EV, shuffle, nonstop, repeatOne })); } catch (e) {} }, 400); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify({ v: 3, EV, shuffle, nonstop, repeatOne, preset: presetName, mySound })); } catch (e) {} }, 400); }
 
 // =============================================================================
 //  Sound engine (C++23 -> WebAssembly, on the audio thread)
@@ -486,6 +497,55 @@ const MODS = [
     { label: 'OUT LEVEL', id: E.Output, min: -24, max: 12, fmt: fmtDb, def: 0 }] },
 ];
 let levEl = null;
+const knobById = {}, paints = [];
+// =============================================================================
+//  PRESETS: one tap sets all four boxes. Measured on six station songs through the real engine (native build,
+//  src/engine/presets_measured.txt): every preset plays at the same loudness as STANDARD (-13.8 to -14.0 LUFS)
+//  except LATE NIGHT (-20, on purpose), and none goes over -1.0 dBTP (HEM LOCKDOWN holds the ceiling).
+// =============================================================================
+const SOUND_IDS = [E.BeqOn, E.BeqLow, E.BeqMid, E.BeqHigh, E.LevOn, E.LevTarget, E.LevRange, E.LevSpeed,
+                   E.BassOn, E.BassDrive, E.BassFreq, E.BassGain, E.MonOn, E.Crossfeed, E.Width, E.Output];
+const STD = { BeqOn: 1, BeqLow: 0, BeqMid: 0, BeqHigh: 0, LevOn: 1, LevTarget: -14, LevRange: 18, LevSpeed: 3,
+              BassOn: 1, BassDrive: 0, BassFreq: 80, BassGain: 0, MonOn: 1, Crossfeed: 0, Width: 100, Output: 0 };
+const PRESETS = [
+  { name: 'STANDARD', note: 'Every song even and clean, nothing added. The everyday setting.', set: {} },
+  { name: '808 HEAVY', note: 'Deep 808 sub up about 2.5 dB with a little grit so it cuts through. Same loudness, no clipping.',
+    set: { BassFreq: 60, BassGain: 5, BassDrive: 30, BeqHigh: 1, Output: -0.8 } },
+  { name: 'CAR', note: 'Big low end for car speakers and subs, a touch of top end for the road noise.',
+    set: { BeqLow: 1.5, BassFreq: 50, BassGain: 4, BassDrive: 10, BeqHigh: 1.5, Output: -0.8 } },
+  { name: 'PHONE', note: 'For phone and laptop speakers: skips sub they can\'t play, adds grit so the 808 is still heard, voice forward.',
+    set: { BassFreq: 120, BassGain: 2, BassDrive: 100, BeqLow: -1, BeqMid: 2.5, BeqHigh: 2, Output: -1 } },
+  { name: 'HEADPHONES', note: 'Blends left and right a little, like speakers in a room, with a bit more low end.',
+    set: { Crossfeed: 30, BassFreq: 60, BassGain: 2, Output: 0.5 } },
+  { name: 'VOCALS UP', note: 'Lead vocal forward, low end pulled back a little.',
+    set: { BeqMid: 3, BeqLow: -1.5, BeqHigh: 1.5, Output: -0.8 } },
+  { name: 'LATE NIGHT', note: 'Everything about 6 dB quieter and softer in the lows, still even from song to song.',
+    set: { LevTarget: -20, BeqLow: -2, BeqHigh: -1 } },
+];
+const presetValues = p => SOUND_IDS.map(id => { const k = Object.keys(E).find(n => E[n] === id); return k in p.set ? p.set[k] : STD[k]; });
+function applySound(vals, name) {
+  SOUND_IDS.forEach((id, i) => { setE(id, vals[i]); if (knobById[id]) knobById[id].set(vals[i], false); });
+  paints.forEach(f => f());
+  presetName = name; save(); drawPresets();
+}
+function presetTouched() { if (presetName !== 'CUSTOM') { presetName = 'CUSTOM'; save(); drawPresets(); } }
+function drawPresets() {
+  const host = $('presets'); if (!host) return;
+  host.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === presetName)));
+  const p = PRESETS.find(x => x.name === presetName);
+  $('presetNote').textContent = p ? p.note : presetName === 'MY SOUND' ? 'Your own saved sound.' : 'Your own settings. Tap a preset to go back, or SAVE MY SOUND to keep these.';
+  $('pMine').hidden = !mySound;
+}
+function buildPresets() {
+  const host = document.createElement('section'); host.className = 'panel presets'; host.id = 'presets'; host.setAttribute('aria-label', 'Sound presets');
+  host.innerHTML = '<h3 class="ptitle">PRESETS</h3><div class="pchips"></div><p class="pnote" id="presetNote"></p>';
+  const chips = host.querySelector('.pchips');
+  const chip = (label, cls, fn, id) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pchip ' + cls; b.textContent = label; if (id) b.id = id; b.addEventListener('click', fn); chips.appendChild(b); return b; };
+  PRESETS.forEach(p => { chip(p.name, '', () => applySound(presetValues(p), p.name)).dataset.p = p.name; });
+  chip('MY SOUND', '', () => { if (mySound) applySound(SOUND_IDS.map(id => id in mySound ? mySound[id] : EV[id]), 'MY SOUND'); }, 'pMine').dataset.p = 'MY SOUND';
+  chip('SAVE MY SOUND', 'save', () => { mySound = {}; SOUND_IDS.forEach(id => { mySound[id] = EV[id]; }); presetName = 'MY SOUND'; save(); drawPresets(); toast('Saved. Tap MY SOUND any time to get it back.'); });
+  $('mods').prepend(host);   // first, right above the four boxes it sets
+}
 function buildMods() {
   const host = $('mods');
   MODS.forEach(m => {
@@ -494,12 +554,13 @@ function buildMods() {
     const on = document.createElement('button'); on.className = 'onbtn'; on.type = 'button'; on.setAttribute('aria-label', m.name + ' on');
     const knobs = [];
     const paint = () => { on.setAttribute('aria-pressed', String(EV[m.on] > 0.5)); sec.classList.toggle('off', EV[m.on] < 0.5); knobs.forEach(k => k.draw()); };
-    on.addEventListener('click', () => { setE(m.on, EV[m.on] > 0.5 ? 0 : 1); paint(); });
+    on.addEventListener('click', () => { setE(m.on, EV[m.on] > 0.5 ? 0 : 1); paint(); presetTouched(); });
     hd.appendChild(on);
     const h = document.createElement('h3'); h.className = 'ptitle'; h.textContent = m.name; hd.appendChild(h);
     if (m.readout) { levEl = document.createElement('span'); levEl.className = 'gr'; levEl.title = 'How much the AUTO-LEVELER is turning the song up or down right now'; hd.appendChild(levEl); }
     const ks = document.createElement('div'); ks.className = 'knobs'; sec.appendChild(ks);
-    m.knobs.forEach(k => knobs.push(new Knob(ks, Object.assign({}, k, { size: 70, value: EV[k.id], colors: ['#ff2fb9', '#ff9be6'], enabled: () => EV[m.on] > 0.5, onChange: v => setE(k.id, v) }))));
+    m.knobs.forEach(k => { const kn = new Knob(ks, Object.assign({}, k, { size: 70, value: EV[k.id], colors: ['#ff2fb9', '#ff9be6'], enabled: () => EV[m.on] > 0.5, onChange: v => { setE(k.id, v); presetTouched(); } })); knobs.push(kn); knobById[k.id] = kn; });
+    paints.push(paint);
     paint();
     host.appendChild(sec);
   });
@@ -1174,7 +1235,7 @@ function tryClose() {
 tryChips();
 window.hemTry = { tryPick, tryClose, get state() { return tryS; } };
 
-buildMods(); ui(); drawQueue();
+buildMods(); buildPresets(); drawPresets(); ui(); drawQueue();
 addEventListener('resize', layout);
 document.fonts.ready.then(() => { layout(); widgets.forEach(w => w.draw()); });
 layout();

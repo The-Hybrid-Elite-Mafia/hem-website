@@ -1,0 +1,7 @@
+{"STANDARD": {},
+ "808 HEAVY": {"BassFreq": 60, "BassGain": 5, "BassDrive": 30, "BeqHigh": 1, "Output": -0.8},
+ "PHONE": {"BassFreq": 120, "BassGain": 2, "BassDrive": 100, "BeqLow": -1, "BeqMid": 2.5, "BeqHigh": 2, "Output": -1.0},
+ "CAR": {"BeqLow": 1.5, "BassFreq": 50, "BassGain": 4, "BassDrive": 10, "BeqHigh": 1.5, "Output": -0.8},
+ "HEADPHONES": {"Crossfeed": 30, "BassFreq": 60, "BassGain": 2, "Output": 0.5},
+ "LATE NIGHT": {"LevTarget": -20, "BeqLow": -2, "BeqHigh": -1},
+ "VOCALS UP": {"BeqMid": 3, "BeqLow": -1.5, "BeqHigh": 1.5, "Output": -0.8}}

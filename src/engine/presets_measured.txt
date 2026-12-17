@@ -1,0 +1,7 @@
+STANDARD         LUFS  -13.8 (-14.2..-13.5)  TP max  -2.0  sub25-60  +0.0  bass60-150  +0.0  low-mid150-400  +0.0  mid500-2k  +0.0  pres2-6k  +0.0  air8-16k  +0.0
+808 HEAVY        LUFS  -14.0 (-14.6..-13.1)  TP max  -1.0  sub25-60  +2.5  bass60-150  +0.7  low-mid150-400  -0.5  mid500-2k  -0.6  pres2-6k  -0.6  air8-16k  -0.1
+PHONE            LUFS  -13.9 (-14.2..-13.4)  TP max  -1.4  sub25-60  -2.1  bass60-150  -0.5  low-mid150-400  -0.1  mid500-2k  +1.0  pres2-6k  -0.3  air8-16k  +0.3
+CAR              LUFS  -13.9 (-14.6..-12.9)  TP max  -1.0  sub25-60  +2.8  bass60-150  +0.7  low-mid150-400  -0.6  mid500-2k  -0.8  pres2-6k  -0.7  air8-16k  +0.1
+HEADPHONES       LUFS  -14.0 (-14.6..-13.2)  TP max  -1.6  sub25-60  +1.9  bass60-150  +0.9  low-mid150-400  +0.0  mid500-2k  -0.9  pres2-6k  -0.5  air8-16k  -0.6
+LATE NIGHT       LUFS  -20.2 (-20.5..-19.7)  TP max  -8.2  sub25-60  -1.5  bass60-150  -0.8  low-mid150-400  +0.3  mid500-2k  +0.4  pres2-6k  +0.4  air8-16k  -0.2
+VOCALS UP        LUFS  -13.8 (-14.2..-13.3)  TP max  -1.4  sub25-60  -2.2  bass60-150  -1.6  low-mid150-400  -0.5  mid500-2k  +1.5  pres2-6k  -0.0  air8-16k  +0.1
